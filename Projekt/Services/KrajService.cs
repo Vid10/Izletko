@@ -145,5 +145,69 @@ namespace Projekt.Services
             var kraj = NajdiKraj(krajId) ?? throw new KeyNotFoundException($"Kraj {krajId} ne obstaja.");
             return kraj.Stroski.Sum(s => s.Znesek);
         }
+
+        // Posodobi podatke kraja. Vrne false, če kraj ne obstaja.
+        public bool PosodobiKraj(int id, string ime, string? opis, double latitude, double longitude)
+        {
+            var kraj = NajdiKraj(id);
+            if (kraj == null)
+            {
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(ime))
+            {
+                throw new ArgumentException("Ime je obvezno.", nameof(ime));
+            }
+            if (latitude < -90 || latitude > 90)
+            {
+                throw new ArgumentOutOfRangeException(nameof(latitude), "Zemljepisna širina mora biti med -90 in 90.");
+            }
+            if (longitude < -180 || longitude > 180)
+            {
+                throw new ArgumentOutOfRangeException(nameof(longitude), "Zemljepisna dolžina mora biti med -180 in 180.");
+            }
+
+            kraj.Ime = ime.Trim();
+            kraj.Opis = opis;
+            kraj.Latitude = latitude;
+            kraj.Longitude = longitude;
+            return true;
+        }
+
+        // Izbriše kraj. Vrne false, če kraj ne obstaja.
+        public bool IzbrisiKraj(int id)
+        {
+            var kraj = NajdiKraj(id);
+            if (kraj == null)
+            {
+                return false;
+            }
+
+            _kraji.Remove(kraj);
+            return true;
+        }
+
+        // Posodobi strošek. Vrne false, če kraj ali strošek ne obstajata.
+        public bool PosodobiStrosek(int krajId, int strosekId, string opis, decimal znesek, DateTime? datum = null)
+        {
+            var strosek = NajdiKraj(krajId)?.Stroski.FirstOrDefault(s => s.Id == strosekId);
+            if (strosek == null)
+            {
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(opis))
+            {
+                throw new ArgumentException("Opis je obvezen.", nameof(opis));
+            }
+            if (znesek <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(znesek), "Znesek mora biti večji od 0.");
+            }
+
+            strosek.Opis = opis.Trim();
+            strosek.Znesek = znesek;
+            strosek.Datum = datum ?? strosek.Datum;
+            return true;
+        }
     }
 }
