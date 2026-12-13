@@ -1,0 +1,916 @@
+{
+  "info": {
+    "_postman_id": "89437186-4129-4d25-8257-eb16024cbd20",
+    "name": "Izletko API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60435472",
+    "_collection_link": "https://go.postman.co/collection/60435472-89437186-4129-4d25-8257-eb16024cbd20?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Pozitivni scenariji (CRUD)",
+      "item": [
+        {
+          "name": "GET vsi kraji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type je JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"Odgovor je seznam\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST dodaj kraj 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Location header obstaja\", () => pm.response.to.have.header(\"Location\"));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Odgovor vsebuje pravilne podatke\", () => {",
+                  "    pm.expect(j).to.have.property(\"id\");",
+                  "    pm.expect(j.ime).to.eql(\"Bled (Postman test)\");",
+                  "    pm.expect(j.latitude).to.eql(46.3683);",
+                  "    pm.expect(j.obiskan).to.eql(false);",
+                  "});",
+                  "pm.collectionVariables.set(\"krajId\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Bled (Postman test)\",\n  \"opis\": \"Jezero in otok\",\n  \"latitude\": 46.3683,\n  \"longitude\": 14.1146\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST dodaj kraj 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Kraj 2 ima id\", () => pm.expect(j).to.have.property(\"id\"));",
+                  "pm.collectionVariables.set(\"kraj2Id\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Maribor (Postman test)\",\n  \"opis\": \"Drugo mesto\",\n  \"latitude\": 46.5547,\n  \"longitude\": 15.6459\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET kraj po id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Id in ime se ujemata\", () => {",
+                  "    pm.expect(j.id).to.eql(Number(pm.collectionVariables.get(\"krajId\")));",
+                  "    pm.expect(j.ime).to.eql(\"Bled (Postman test)\");",
+                  "});",
+                  "pm.test(\"Odgovor ima pricakovana polja\", () => {",
+                  "    [\"id\", \"ime\", \"opis\", \"latitude\", \"longitude\", \"obiskan\"].forEach(p => pm.expect(j).to.have.property(p));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/{{krajId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "{{krajId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET iskanje po imenu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Rezultat vsebuje dodan kraj\", () => {",
+                  "    pm.expect(j).to.be.an(\"array\");",
+                  "    pm.expect(j.map(k => k.id)).to.include(Number(pm.collectionVariables.get(\"krajId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji?iskanje=Bled",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ],
+              "query": [
+                {
+                  "key": "iskanje",
+                  "value": "Bled"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT posodobi kraj",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Podatki so posodobljeni\", () => {",
+                  "    pm.expect(j.ime).to.eql(\"Bled - posodobljeno\");",
+                  "    pm.expect(j.opis).to.eql(\"Posodobljen opis\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Bled - posodobljeno\",\n  \"opis\": \"Posodobljen opis\",\n  \"latitude\": 46.3683,\n  \"longitude\": 14.1146\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/{{krajId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "{{krajId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT oznaci kot obiskan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Kraj je obiskan\", () => pm.expect(j.obiskan).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/{{krajId}}/obiskan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "{{krajId}}",
+                "obiskan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET filter status=Obiskani",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Vsi vrnjeni kraji so obiskani\", () => j.forEach(k => pm.expect(k.obiskan).to.eql(true)));",
+                  "pm.test(\"Vsebuje obiskan kraj\", () => pm.expect(j.map(k => k.id)).to.include(Number(pm.collectionVariables.get(\"krajId\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji?status=Obiskani",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Obiskani"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET razdalja med kraji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Razdalja je pozitivno stevilo\", () => {",
+                  "    pm.expect(j.razdaljaKm).to.be.a(\"number\");",
+                  "    pm.expect(j.razdaljaKm).to.be.above(0);",
+                  "});",
+                  "pm.test(\"Od in do se ujemata\", () => {",
+                  "    pm.expect(j.od).to.eql(Number(pm.collectionVariables.get(\"krajId\")));",
+                  "    pm.expect(j.do).to.eql(Number(pm.collectionVariables.get(\"kraj2Id\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/razdalja?od={{krajId}}&do={{kraj2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "razdalja"
+              ],
+              "query": [
+                {
+                  "key": "od",
+                  "value": "{{krajId}}"
+                },
+                {
+                  "key": "do",
+                  "value": "{{kraj2Id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE izbrisi kraj 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Telo je prazno\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/{{krajId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "{{krajId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET izbrisan kraj -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/{{krajId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "{{krajId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE pocisti kraj 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/{{kraj2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "{{kraj2Id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negativni scenariji",
+      "item": [
+        {
+          "name": "GET neobstojec id -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET id ni stevilo -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET neveljaven status -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji?status=neveljavno",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "neveljavno"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST brez imena -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"opis\": \"brez imena\",\n  \"latitude\": 46.0,\n  \"longitude\": 14.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST brez latitude -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Brez latitude\",\n  \"longitude\": 14.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST prazen objekt -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT neveljavno telo -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"opis\": \"brez imena\",\n  \"latitude\": 46.0,\n  \"longitude\": 14.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/{{krajId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "{{krajId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT neobstojec id -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Ne obstaja\",\n  \"latitude\": 46.0,\n  \"longitude\": 14.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT obiskan neobstojec -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/999999/obiskan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "999999",
+                "obiskan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE neobstojec -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET razdalja neobstojeca kraja -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Odgovor vsebuje napako\", () => pm.expect(pm.response.json()).to.have.property(\"napaka\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kraji/razdalja?od=999999&do=999998",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kraji",
+                "razdalja"
+              ],
+              "query": [
+                {
+                  "key": "od",
+                  "value": "999999"
+                },
+                {
+                  "key": "do",
+                  "value": "999998"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "krajId",
+      "value": ""
+    },
+    {
+      "key": "kraj2Id",
+      "value": ""
+    }
+  ]
+}
