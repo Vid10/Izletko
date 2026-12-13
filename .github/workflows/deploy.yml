@@ -36,8 +36,45 @@ jobs:
           path: TestResults/rezultati.trx
           reporter: dotnet-trx
 
-  build-and-deploy:
+  functional-test:
     needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Build Docker slike
+        run: docker build -t izletko-api:test -f Projekt/Dockerfile .
+
+      - name: Zagon kontejnerja
+        run: docker run -d --name api -p 8080:8080 izletko-api:test
+
+      - name: Počakaj da API zažene
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080/api/kraji > /dev/null && exit 0
+            sleep 2
+          done
+          docker logs api
+          exit 1
+
+      - name: Nastavitev Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Namesti Newman
+        run: npm install -g newman
+
+      - name: Funkcionalni testi (Newman)
+        run: newman run tests/postman/Izletko_API.postman_collection.json --env-var "baseUrl=http://localhost:8080"
+
+      - name: Logi kontejnerja ob napaki
+        if: failure()
+        run: docker logs api
+
+  build-and-deploy:
+    needs: functional-test
     runs-on: ubuntu-latest
 
     steps:
