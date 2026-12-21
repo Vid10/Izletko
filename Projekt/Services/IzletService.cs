@@ -212,8 +212,32 @@ namespace Projekt.Services
             return clan;
         }
 
+        // ---------- preverjanja za ostale dele aplikacije (plan, stroški, spomini) ----------
+
+        // Vrne izlet, če je uporabnik njegov član. Sicer 404 (ni izleta) ali 403 (ni član).
+        public Izlet PreveriClana(int izletId, int uporabnikId)
+        {
+            var izlet = Najdi(izletId) ?? throw new KeyNotFoundException("Izlet ne obstaja.");
+            if (!JeClan(izlet, uporabnikId))
+            {
+                throw new UnauthorizedAccessException("Samo člani izleta lahko to naredijo.");
+            }
+            return izlet;
+        }
+
+        // Vrne izlet, če je uporabnik njegov organizator.
+        public Izlet PreveriOrganizatorja(int izletId, int uporabnikId)
+        {
+            var izlet = Najdi(izletId) ?? throw new KeyNotFoundException("Izlet ne obstaja.");
+            PreveriOrganizatorja(izlet, uporabnikId);
+            return izlet;
+        }
+
+        public bool JeOrganizator(Izlet izlet, int uporabnikId) =>
+            izlet.Clani.Any(c => c.UporabnikId == uporabnikId && c.Vloga == Vloge.Organizator);
+
         // ---------- pomožne metode ----------
-        private static bool JeClan(Izlet izlet, int uporabnikId) =>
+        public static bool JeClan(Izlet izlet, int uporabnikId) =>
             izlet.Clani.Any(c => c.UporabnikId == uporabnikId);
 
         private static void PreveriOrganizatorja(Izlet izlet, int uporabnikId)
