@@ -58,6 +58,50 @@ namespace Projekt.Services
             return PreveriGeslo(geslo, uporabnik.GesloHash) ? uporabnik : null;
         }
 
+        public Uporabnik? NajdiPoId(int id)
+        {
+            return _uporabniki.FirstOrDefault(u => u.Id == id);
+        }
+
+        public Uporabnik? NajdiPoEmailu(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return null;
+            }
+            string normaliziran = Normaliziraj(email);
+            return _uporabniki.FirstOrDefault(u => u.Email == normaliziran);
+        }
+
+        // #2 Uredi profil (ime, slika). Vrne null, če uporabnik ne obstaja.
+        public Uporabnik? PosodobiProfil(int id, string ime, string? slikaUrl)
+        {
+            if (string.IsNullOrWhiteSpace(ime))
+            {
+                throw new ArgumentException("Ime je obvezno.", nameof(ime));
+            }
+            if (ime.Trim().Length > 50)
+            {
+                throw new ArgumentException("Ime je lahko dolgo največ 50 znakov.", nameof(ime));
+            }
+            if (!string.IsNullOrWhiteSpace(slikaUrl)
+                && !(Uri.TryCreate(slikaUrl, UriKind.Absolute, out var uri)
+                     && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)))
+            {
+                throw new ArgumentException("Slika mora biti veljaven http(s) naslov.", nameof(slikaUrl));
+            }
+
+            var uporabnik = NajdiPoId(id);
+            if (uporabnik == null)
+            {
+                return null;
+            }
+
+            uporabnik.Ime = ime.Trim();
+            uporabnik.SlikaUrl = string.IsNullOrWhiteSpace(slikaUrl) ? null : slikaUrl.Trim();
+            return uporabnik;
+        }
+
         private static string Normaliziraj(string email) => email.Trim().ToLowerInvariant();
 
         private static string ZgostiGeslo(string geslo)
