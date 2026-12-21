@@ -6,6 +6,7 @@ builder.Services.AddRazorPages();
 builder.Services.AddControllers();
 builder.Services.AddSingleton<KrajService>();
 builder.Services.AddSingleton<UporabnikService>();
+builder.Services.AddSingleton<IzletService>();
 
 var app = builder.Build();
 
